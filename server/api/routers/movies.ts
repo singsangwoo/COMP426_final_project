@@ -1,10 +1,27 @@
 import { z } from 'zod';
 import { and, eq, ilike, sql, count, desc } from 'drizzle-orm';
 import { publicProcedure, router } from '../trpc';
-import { getMovie, getGenres, browseMovies, hasTmdb } from '@/server/movies';
+import { getMovie, getGenres, searchMovies, discoverMovies, hasTmdb } from '@/server/movies';
 import { getDb, communityConfigured } from '@/server/db';
 import { moviesTable, watchlistTable } from '@/server/db/schema';
-import { movieIdSchema, pageInput, sortSchema } from '@/server/models';
+import { movieIdSchema, pageInput, sortSchema, type Movie, type MovieSort } from '@/server/models';
+import { demoMovies } from '@/server/data/demo';
+
+// Sort sample movies and title-search results. Discovery sorting is sent to TMDB below.
+function sortMovies(movies: Movie[], sort: MovieSort) {
+  return [...movies].sort((a, b) =>
+    sort === 'title'
+      ? a.title.localeCompare(b.title)
+      : sort === 'rating'
+        ? b.rating - a.rating
+        : sort === 'release'
+          ? b.releaseDate.localeCompare(a.releaseDate)
+          : sort === 'watched'
+            ? b.watchedCount - a.watchedCount || b.rating - a.rating
+            : b.voteCount - a.voteCount,
+  );
+}
+
 export async function cacheMovie(id: number) {
   const movie = await getMovie(id);
   await getDb()
@@ -67,7 +84,70 @@ const getMovieList = publicProcedure
         sample: !hasTmdb(),
       };
     }
-    const result = await browseMovies(input);
+    let result: {
+      movies: Movie[];
+      totalPages: number;
+      totalResults: number;
+      note: string | null;
+      sample: boolean;
+    };
+    const pageSize = 12;
+    if (!hasTmdb()) {
+      const matching = sortMovies(
+        demoMovies.filter(
+          (m) =>
+            m.title.toLowerCase().includes(input.query.toLowerCase()) &&
+            (!input.genre || m.genres.some((g) => g.id === input.genre)),
+        ),
+        input.sort,
+      );
+      result = {
+        movies: matching.slice((input.page - 1) * pageSize, input.page * pageSize),
+        totalPages: Math.max(1, Math.ceil(matching.length / pageSize)),
+        totalResults: matching.length,
+        note: null as string | null,
+        sample: true,
+      };
+    } else if (input.query) {
+      const candidate = await searchMovies(input.query);
+      const matching = sortMovies(
+        candidate.movies.filter((m) => !input.genre || m.genres.some((g) => g.id === input.genre)),
+        input.sort,
+      );
+      const pageMovies = matching.slice((input.page - 1) * pageSize, input.page * pageSize);
+      result = {
+        movies: await Promise.all(pageMovies.map((m) => getMovie(m.id))),
+        totalPages: Math.max(1, Math.ceil(matching.length / pageSize)),
+        totalResults: matching.length,
+        note: candidate.truncated
+          ? 'Showing the first 200 title matches. Narrow your search to include every match.'
+          : null,
+        sample: false,
+      };
+    } else {
+      const sortMap = {
+        popular: 'popularity.desc',
+        rating: 'vote_average.desc',
+        watched: 'popularity.desc',
+        title: 'title.asc',
+        release: 'primary_release_date.desc',
+      };
+      const discovered = await discoverMovies({
+        page: String(input.page),
+        sort_by: sortMap[input.sort],
+        include_adult: 'false',
+        'vote_count.gte': input.sort === 'rating' ? '200' : '5',
+        ...(input.genre ? { with_genres: String(input.genre) } : {}),
+        'primary_release_date.lte': new Date().toISOString().slice(0, 10),
+      });
+      result = {
+        movies: await Promise.all(discovered.movies.map((m) => getMovie(m.id))),
+        totalPages: Math.min(500, discovered.totalPages),
+        totalResults: discovered.totalResults,
+        note: null,
+        sample: false,
+      };
+    }
     if (communityConfigured() && result.movies.length) {
       const db = getDb();
       const watchedMovies = await db

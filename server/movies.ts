@@ -2,7 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 import { unstable_cache } from 'next/cache';
 import { demoMovies, genres as fallbackGenres } from './data/demo';
-import type { Movie, MovieSort } from './models';
+import type { Movie } from './models';
 const rawMovie = z.object({
   id: z.number(),
   title: z.string(),
@@ -101,86 +101,24 @@ const searchCandidates = unstable_cache(
   ['movie-search'],
   { revalidate: 300 },
 );
-export function sortMovies(movies: Movie[], sort: MovieSort) {
-  return [...movies].sort((a, b) =>
-    sort === 'title'
-      ? a.title.localeCompare(b.title)
-      : sort === 'rating'
-        ? b.rating - a.rating
-        : sort === 'release'
-          ? b.releaseDate.localeCompare(a.releaseDate)
-          : sort === 'watched'
-            ? b.watchedCount - a.watchedCount || b.rating - a.rating
-            : b.voteCount - a.voteCount,
-  );
-}
-export async function browseMovies(input: {
-  query: string;
-  genre: number;
-  sort: MovieSort;
-  page: number;
-}) {
-  const pageSize = 12;
-  if (!hasTmdb()) {
-    const matching = sortMovies(
-      demoMovies.filter(
-        (m) =>
-          m.title.toLowerCase().includes(input.query.toLowerCase()) &&
-          (!input.genre || m.genres.some((g) => g.id === input.genre)),
-      ),
-      input.sort,
-    );
-    return {
-      movies: matching.slice((input.page - 1) * pageSize, input.page * pageSize),
-      totalPages: Math.max(1, Math.ceil(matching.length / pageSize)),
-      totalResults: matching.length,
-      note: null as string | null,
-      sample: true,
-    };
-  }
-  if (input.query) {
-    const [candidate, genres] = await Promise.all([searchCandidates(input.query), getGenres()]);
-    const matching = sortMovies(
-      candidate.results
-        .map((m) => normalize(m, genres))
-        .filter((m) => !input.genre || m.genres.some((g) => g.id === input.genre)),
-      input.sort,
-    );
-    const pageMovies = matching.slice((input.page - 1) * pageSize, input.page * pageSize);
-    return {
-      movies: await Promise.all(pageMovies.map((m) => getMovie(m.id))),
-      totalPages: Math.max(1, Math.ceil(matching.length / pageSize)),
-      totalResults: matching.length,
-      note: candidate.truncated
-        ? 'Showing the first 200 title matches. Narrow your search to include every match.'
-        : null,
-      sample: false,
-    };
-  }
-  const sortMap = {
-    popular: 'popularity.desc',
-    rating: 'vote_average.desc',
-    watched: 'popularity.desc',
-    title: 'title.asc',
-    release: 'primary_release_date.desc',
-  };
-  const raw = z
-    .object({ results: z.array(rawMovie), total_pages: z.number(), total_results: z.number() })
-    .parse(
-      await tmdb('discover/movie', {
-        page: String(input.page),
-        sort_by: sortMap[input.sort],
-        include_adult: 'false',
-        'vote_count.gte': input.sort === 'rating' ? '200' : '5',
-        ...(input.genre ? { with_genres: String(input.genre) } : {}),
-        'primary_release_date.lte': new Date().toISOString().slice(0, 10),
-      }),
-    );
+// Fetch search candidates; filtering, sorting, and pagination belong to the router.
+export async function searchMovies(query: string) {
+  const [candidate, genres] = await Promise.all([searchCandidates(query), getGenres()]);
   return {
-    movies: await Promise.all(raw.results.map((m) => getMovie(m.id))),
-    totalPages: Math.min(500, raw.total_pages),
-    totalResults: raw.total_results,
-    note: null,
-    sample: false,
+    movies: candidate.results.map((movie) => normalize(movie, genres)),
+    truncated: candidate.truncated,
+  };
+}
+
+// Send discovery parameters chosen by the router to TMDB and normalize its response.
+export async function discoverMovies(params: Record<string, string>) {
+  const response = z
+    .object({ results: z.array(rawMovie), total_pages: z.number(), total_results: z.number() })
+    .parse(await tmdb('discover/movie', params));
+  const genres = await getGenres();
+  return {
+    movies: response.results.map((movie) => normalize(movie, genres)),
+    totalPages: response.total_pages,
+    totalResults: response.total_results,
   };
 }
