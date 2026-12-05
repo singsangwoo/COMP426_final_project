@@ -48,15 +48,15 @@ export function ReviewsPage() {
     <div className="page-shell narrow">
       <section className="page-intro">
         <p className="eyebrow">
-          THE FILM ENDS. THE CONVERSATION DOESN’T.
+          COMMUNITY REVIEWS
         </p>
 
         <h1>
-          Through another <em>lens.</em>
+          Film <em>reviews.</em>
         </h1>
 
         <p>
-          Honest takes, unexpected favorites, and people who love a good story.
+          Read reviews and discover what other people are watching.
         </p>
       </section>
 
@@ -103,19 +103,19 @@ export function ReviewsPage() {
 
       {feed.data?.sample && (
         <p className="sample-label">
-          Sample reviews · connect Supabase to join the conversation
+          SAMPLE REVIEWS · Connect Supabase to enable community features.
         </p>
       )}
 
       {requiresLogin ? (
-        <Empty title="Your people, your perspective">
+        <Empty title="Following">
           <Link href="/login" className="text-link">
             Sign in
           </Link>{' '}
           to see reviews from people you follow.
         </Empty>
       ) : feed.isLoading ? (
-        <Loading label="Opening the conversation..." />
+        <Loading label="Loading reviews..." />
       ) : feed.error ? (
         <ErrorMessage
           message={feed.error.message}
@@ -137,14 +137,14 @@ export function ReviewsPage() {
           />
         </>
       ) : (
-        <Empty title="No reviews here yet">
-          Search for another film or reviewer, or follow someone whose taste you love.
+        <Empty title="No reviews found">
+          Try another film or reviewer, or follow someone to see their reviews.
         </Empty>
       )}
 
       <div className="feed-end">
         <MessageSquare size={18} />
-        A different perspective makes a better movie night.
+        Reviews from the community.
       </div>
     </div>
   );

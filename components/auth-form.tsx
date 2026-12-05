@@ -50,28 +50,29 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
       <section className="auth-story">
         <Aperture size={52} />
 
-        <p className="eyebrow">A PLACE FOR YOUR LOVE OF FILM</p>
+        <p className="eyebrow">YOUR FILMS, IN ONE PLACE</p>
 
         <h1>
-          Some stories
+          Keep track
           <br />
-          are better
+          of what you
           <br />
-          <em>shared.</em>
+          <em>watch.</em>
         </h1>
 
         <p>
-          Your next favorite film.
+          Save films to your watchlist.
           <br />
-          Your next favorite conversation.
+          Keep a record of what you've seen.
           <br />
-          Your own little corner of cinema.
+          Share your reviews.
         </p>
 
         <div className="auth-quote">
-          A watchlist full of possibilities.
-          <br />A film diary full of memories.
-          <span>YOUR NEXT CHAPTER STARTS HERE</span>
+          Your watchlist.
+          <br />
+          Your reviews.
+          <span>YOUR CINELIST ACCOUNT</span>
         </div>
 
         <Film className="auth-film-mark" size={180} />
@@ -80,15 +81,15 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
       <section className="auth-panel">
         <div className="auth-form-wrap">
           <p className="eyebrow">
-            {signup ? 'ROLL THE OPENING CREDITS' : 'GOOD TO SEE YOU AGAIN'}
+            {signup ? 'CREATE AN ACCOUNT' : 'SIGN IN'}
           </p>
 
-          <h2>{signup ? 'Join the club.' : 'Welcome back.'}</h2>
+          <h2>{signup ? 'Create your account.' : 'Welcome back.'}</h2>
 
           <p className="auth-subtitle">
             {signup
-              ? 'Make room for more great stories.'
-              : 'Your film diary is right where you left it.'}
+              ? 'Create an account to build your watchlist and share reviews.'
+              : 'Sign in to access your watchlist and reviews.'}
           </p>
 
           {me.data && !me.data.configured && (
@@ -118,7 +119,7 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
                   onChange={(e) => setDisplayName(e.target.value)}
                 />
 
-                <label htmlFor="username">Username / ID</label>
+                <label htmlFor="username">Username</label>
                 <input
                   id="username"
                   autoComplete="username"
@@ -126,7 +127,7 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
                   minLength={3}
                   maxLength={24}
                   pattern="[a-zA-Z0-9_]+"
-                  placeholder="your_screen_name"
+                  placeholder="Choose a username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                 />
@@ -180,19 +181,19 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
               className="button primary"
               disabled={busy || me.isLoading || !me.data?.configured}
             >
-              {busy ? 'One moment...' : signup ? 'Create account' : 'Log in'}
+              {busy ? 'Please wait...' : signup ? 'Create account' : 'Sign in'}
             </button>
           </form>
 
           <p className="auth-switch">
-            {signup ? 'Already a member?' : 'New to Frame?'}{' '}
+            {signup ? 'Already have an account?' : 'New to CineList?'}{' '}
             <Link href={signup ? '/login' : '/signup'}>
-              {signup ? 'Log in' : 'Create an account'}
+              {signup ? 'Sign in' : 'Create an account'}
             </Link>
           </p>
 
           <Link href="/" className="back-link">
-            Keep exploring films
+            Browse films
           </Link>
         </div>
       </section>

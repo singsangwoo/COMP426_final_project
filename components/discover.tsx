@@ -67,27 +67,27 @@ export function Discover() {
         <div className="hero-copy">
           <p className="eyebrow">
             <span className="tiny-line" />
-            YOUR NEXT GREAT STORY STARTS HERE
+            YOUR FILM COLLECTION
           </p>
 
           <h1>
-            Life’s too short
+            Find your
             <br />
-            for <em>bad movies.</em>
+            next <em>film.</em>
           </h1>
 
           <p className="hero-description">
-            Find your next favorite. Keep the films you love.
-            <br className="desktop-break" /> Meet people who see what you see.
+            Explore films, build your watchlist, and share your reviews.
           </p>
 
           <a href="#browse" className="button primary">
             <Search size={17} />
-            Find a film
+            Browse films
           </a>
 
           <div className="hero-caption">
-            <Film size={15} />A little less scrolling. A little more cinema.
+            <Film size={15} />
+            Films worth your time.
           </div>
         </div>
 
@@ -103,9 +103,9 @@ export function Discover() {
           <div className="hero-note">
             <Sparkles size={16} />
             <span>
-              Good films.
+              Films bring us
               <br />
-              <strong>Better conversations.</strong>
+              <strong>together.</strong>
             </span>
           </div>
         </div>
@@ -123,7 +123,7 @@ export function Discover() {
         <section className="watchlist-section">
           <div className="section-title">
             <div>
-              <p className="eyebrow">SAVED FOR A GOOD NIGHT</p>
+              <p className="eyebrow">YOUR COLLECTION</p>
               <h2>
                 <Bookmark size={21} />
                 Your watchlist
@@ -150,9 +150,9 @@ export function Discover() {
       <section id="browse" className="browse-section">
         <div className="section-title">
           <div>
-            <p className="eyebrow">THE WORLD IS FULL OF STORIES</p>
+            <p className="eyebrow">EXPLORE</p>
             <h2>
-              {query ? `Results for “${query}”` : 'Discover something great'}
+              {query ? `Results for “${query}”` : 'Browse films'}
             </h2>
           </div>
 
@@ -269,7 +269,7 @@ export function Discover() {
           </>
         ) : (
           <Empty title="No films found">
-            Try a different title or genre. Your next favorite is out there.
+            Try a different title or genre.
           </Empty>
         )}
       </section>
@@ -280,13 +280,13 @@ export function Discover() {
         </div>
 
         <div>
-          <p className="eyebrow">THE CREDITS ARE JUST THE BEGINNING</p>
-          <h2>Every film deserves a conversation.</h2>
-          <p>Find your people in the reviews.</p>
+          <p className="eyebrow">COMMUNITY</p>
+          <h2>Talk about what you've watched.</h2>
+          <p>Read and share reviews.</p>
         </div>
 
         <Link href="/reviews" className="button secondary">
-          Explore the community
+          View reviews
         </Link>
       </section>
     </div>

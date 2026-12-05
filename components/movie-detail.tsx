@@ -48,7 +48,7 @@ export function MovieDetail({ id }: { id: number }) {
   };
 
   if (film.isLoading) {
-    return <Loading label="Setting the scene..." />;
+    return <Loading label="Loading film details..." />;
   }
 
   if (film.error) {
@@ -69,7 +69,7 @@ export function MovieDetail({ id }: { id: number }) {
   return (
     <div className="page-shell detail-page">
       <Link className="back-link" href="/">
-        Back to discovery
+        Back to films
       </Link>
 
       <section className="film-hero">
@@ -179,14 +179,14 @@ export function MovieDetail({ id }: { id: number }) {
       <div className="detail-columns">
         <section>
           <div className="section-title">
-            <h2>The conversation</h2>
+            <h2>Community reviews</h2>
             <span className="result-count">
               {feed.data?.total ?? 0} reviews
             </span>
           </div>
 
           {feed.data?.sample && (
-            <p className="sample-label">Sample community reviews</p>
+            <p className="sample-label">Sample reviews</p>
           )}
 
           {feed.isLoading ? (
@@ -209,20 +209,16 @@ export function MovieDetail({ id }: { id: number }) {
               />
             </>
           ) : (
-            <Empty title="Be the first to share your take">
-              What did this story leave you thinking about?
+            <Empty title="No reviews yet">
+              Be the first to review this film.
             </Empty>
           )}
         </section>
 
         <aside className="review-sidebar">
-          <p className="eyebrow">YOUR POINT OF VIEW</p>
+          <p className="eyebrow">YOUR REVIEW</p>
 
-          <h2>
-            Leave a little
-            <br />
-            of your perspective.
-          </h2>
+          <h2>Share your thoughts.</h2>
 
           {me.isLoading ? (
             <Loading />
@@ -240,7 +236,7 @@ export function MovieDetail({ id }: { id: number }) {
             )
           ) : (
             <>
-              <p>Some films stay with you. Tell us why.</p>
+              <p>Sign in to write a review of this film.</p>
 
               <Link href="/login" className="button primary">
                 Sign in to write a review

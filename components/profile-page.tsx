@@ -96,7 +96,7 @@ export function ProfilePage({ id }: { id: string }) {
   }
 
   if (profile.isLoading) {
-    return <Loading label="Opening the film diary..." />;
+    return <Loading label="Loading profile..." />;
   }
 
   if (profile.error) {
@@ -111,7 +111,7 @@ export function ProfilePage({ id }: { id: string }) {
     return (
       <div className="page-shell">
         <Empty title="Profile not found">
-          This film diary may no longer be available.
+          This profile is unavailable.
         </Empty>
       </div>
     );
@@ -212,12 +212,12 @@ function ProfileHeader({
       </span>
 
       <div className="profile-copy">
-        <p className="eyebrow">A LIFE IN FILMS</p>
+        <p className="eyebrow">PROFILE</p>
         <h1>{user.displayName}</h1>
         <p className="handle">@{user.username}</p>
 
         <p className="bio">
-          {user.bio || 'Every great film diary starts with one good movie.'}
+          {user.bio || 'No bio added yet.'}
         </p>
 
         <span className="muted">
@@ -272,11 +272,11 @@ function MovieCollection({
       <Empty
         title={
           tab === 'watched'
-            ? 'A story waiting to begin'
-            : 'A little room for possibility'
+            ? 'No films watched yet'
+            : 'Your watchlist is empty'
         }
       >
-        Explore films and start building a collection.
+        Browse films to add them to your collection.
       </Empty>
     );
   }
@@ -314,7 +314,7 @@ function ProfileReviews({
   if (!reviews.length) {
     return (
       <Empty title="No reviews yet">
-        The next great conversation could start here.
+        Reviews written by this user will appear here.
       </Empty>
     );
   }
@@ -357,8 +357,8 @@ function ProfilePeople({
 
   if (!people.length) {
     return (
-      <Empty title="Your film circle starts here">
-        Find reviewers you connect with on the Reviews page.
+      <Empty title="Not following anyone yet">
+        Visit the Reviews page to find people to follow.
       </Empty>
     );
   }
