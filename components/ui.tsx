@@ -1,23 +1,38 @@
 'use client';
+
 import { useState } from 'react';
-import { Star, ChevronLeft, ChevronRight, Film, LoaderCircle } from 'lucide-react';
+import type { ReactNode } from 'react';
+import {
+  Star,
+  ChevronLeft,
+  ChevronRight,
+  Film,
+  LoaderCircle,
+} from 'lucide-react';
+
 import type { Movie } from '@/server/models';
 import { cn } from '@/utils/cn';
+
+type PosterProps = {
+  movie: Movie;
+  className?: string;
+  priority?: boolean;
+};
+
 export function Poster({
   movie,
   className = '',
   priority = false,
-}: {
-  movie: Movie;
-  className?: string;
-  priority?: boolean;
-}) {
+}: PosterProps) {
   const [broken, setBroken] = useState(false);
+
+  const posterUrl = movie.posterPath ? `https://image.tmdb.org/t/p/w500${movie.posterPath}` : null;
+
   return (
     <div className={cn('poster', className)}>
-      {movie.posterPath && !broken ? (
+      {posterUrl && !broken ? (
         <img
-          src={`https://image.tmdb.org/t/p/w500${movie.posterPath}`}
+          src={posterUrl}
           alt={`${movie.title} poster`}
           loading={priority ? 'eager' : 'lazy'}
           onError={() => setBroken(true)}
@@ -31,48 +46,69 @@ export function Poster({
     </div>
   );
 }
+
 export function Stars({ rating }: { rating: number }) {
+  const safeRating = Math.max(0, Math.min(5, rating));
+
   return (
-    <span className="stars" aria-label={`${rating} out of 5 stars`}>
-      {Array.from({ length: 5 }, (_, i) => (
-        <Star
-          key={i}
-          size={14}
-          fill={i < rating ? 'currentColor' : 'none'}
-          className={i < rating ? '' : 'star-empty'}
-        />
-      ))}
+    <span
+      className="stars"
+      role="img"
+      aria-label={`${safeRating} out of 5 stars`}
+    >
+      {Array.from({ length: 5 }, (_, index) => {
+        const filled = index < safeRating;
+
+        return (
+          <Star
+            key={index}
+            size={14}
+            fill={filled ? 'currentColor' : 'none'}
+            className={filled ? '' : 'star-empty'}
+          />
+        );
+      })}
     </span>
   );
 }
+
+type PaginationProps = {
+  page: number;
+  totalPages: number;
+  onChange: (page: number) => void;
+  busy?: boolean;
+};
+
 export function Pagination({
   page,
   totalPages,
   onChange,
   busy = false,
-}: {
-  page: number;
-  totalPages: number;
-  onChange: (page: number) => void;
-  busy?: boolean;
-}) {
+}: PaginationProps) {
+  const hasPrevious = page > 1;
+  const hasNext = page < totalPages;
+
   return (
     <nav className="pagination" aria-label="Pagination">
       <button
+        type="button"
         className="button secondary"
         onClick={() => onChange(page - 1)}
-        disabled={page <= 1 || busy}
+        disabled={!hasPrevious || busy}
       >
         <ChevronLeft size={16} />
         Previous
       </button>
-      <span>
+
+      <span aria-live="polite">
         Page <strong>{page}</strong> of {totalPages}
       </span>
+
       <button
+        type="button"
         className="button secondary"
         onClick={() => onChange(page + 1)}
-        disabled={page >= totalPages || busy}
+        disabled={!hasNext || busy}
       >
         Next
         <ChevronRight size={16} />
@@ -80,7 +116,12 @@ export function Pagination({
     </nav>
   );
 }
-export function Loading({ label = 'Finding a good story...' }: { label?: string }) {
+
+export function Loading({
+  label = 'Finding a good story...',
+}: {
+  label?: string;
+}) {
   return (
     <div className="loading" role="status">
       <LoaderCircle className="spin" size={22} />
@@ -88,33 +129,62 @@ export function Loading({ label = 'Finding a good story...' }: { label?: string 
     </div>
   );
 }
-export function ErrorMessage({ message, retry }: { message: string; retry?: () => void }) {
+
+type ErrorMessageProps = {
+  message: string;
+  retry?: () => void;
+};
+
+export function ErrorMessage({
+  message,
+  retry,
+}: ErrorMessageProps) {
   return (
     <div className="error-box" role="alert">
       <p>{message}</p>
+
       {retry && (
-        <button className="button secondary" onClick={retry}>
+        <button
+          type="button"
+          className="button secondary"
+          onClick={retry}
+        >
           Try again
         </button>
       )}
     </div>
   );
 }
-export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
+
+type EmptyProps = {
+  title: string;
+  children?: ReactNode;
+};
+
+export function Empty({ title, children }: EmptyProps) {
   return (
     <div className="empty">
       <Film size={32} />
+
       <h3>{title}</h3>
+
       {children && <p>{children}</p>}
     </div>
   );
 }
+
 export function MovieMeta({ movie }: { movie: Movie }) {
+  const releaseYear = movie.releaseDate?.slice(0, 4) || 'TBA';
+
+  const runtime = movie.runtime
+    ? `${movie.runtime} min`
+    : 'Runtime unavailable';
+
   return (
     <span className="movie-meta">
-      {movie.releaseDate.slice(0, 4) || 'TBA'}
+      {releaseYear}
       <span>·</span>
-      {movie.runtime ? `${movie.runtime} min` : 'Runtime unavailable'}
+      {runtime}
     </span>
   );
 }
