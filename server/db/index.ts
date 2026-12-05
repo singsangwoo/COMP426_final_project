@@ -2,6 +2,7 @@ import 'server-only';
 import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import * as schema from './schema';
+import * as tableRelations from './relations';
 let connection: ReturnType<typeof postgres> | undefined;
 export function getDb() {
   if (!process.env.DATABASE_URL)
@@ -12,7 +13,7 @@ export function getDb() {
     idle_timeout: 20,
     connect_timeout: 10,
   });
-  return drizzle(connection, { schema });
+  return drizzle(connection, { schema: { ...schema, ...tableRelations } });
 }
 export const communityConfigured = () =>
   Boolean(
